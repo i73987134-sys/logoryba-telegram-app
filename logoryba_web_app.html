@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЛогоРыба - Логопедические игры</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            color: white;
+            text-align: center;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.95);
+        }
+
+        .menu-btn:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-pairs {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-sounds {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-words {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .btn-progress {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .game-header h2 {
+            font-size: 22px;
+        }
+
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .score {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .game-content {
+            text-align: center;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            font-weight: bold;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .card.correct {
+            background: #43e97b;
+            color: white;
+            border-color: #43e97b;
+        }
+
+        .card.wrong {
+            background: #f5576c;
+            color: white;
+            border-color: #f5576c;
+        }
+
+        .image-card {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .question {
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .message {
+            font-size: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .emoji {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .info-text {
+            font-size: 14px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 400px) {
+            .menu {
+                grid-template-columns: 1fr;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐠 ЛогоРыба 🐠</h1>
+            <p>Логопедические игры для развития речи</p>
+        </div>
+
+        <div class="content">
+            <!-- Главное меню -->
+            <div id="menu-screen" class="game-screen active">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 50px; margin-bottom: 10px;">🎮</div>
+                    <p style="font-size: 16px; color: #999; margin-bottom: 20px;">Выберите игру</p>
+                </div>
+
+                <div class="menu">
+                    <button class="menu-btn btn-pairs" onclick="startGame('pairs')">
+                        🎴 Найди пару
+                    </button>
+                    <button class="menu-btn btn-sounds" onclick="startGame('sounds')">
+                        🎵 Звуки
+                    </button>
+                    <button class="menu-btn btn-words" onclick="startGame('words')">
+                        📝 Слова
+                    </button>
+                    <button class="menu-btn btn-progress" onclick="showProgress()">
+                        📊 Прогресс
+                    </button>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                    <p style="font-size: 12px; color: #999;">💡 Совет: Играй каждый день для лучшего результата!</p>
+                </div>
+            </div>
+
+            <!-- Игра "Найди пару" -->
+            <div id="pairs-screen" class="game-screen">
+                <div class="game-header">
+                    <h2>🎴 Найди пару</h2>
+                    <button class="back-btn" onclick="backToMenu()">Назад</button>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="pairs-progress"></div>
+                </div>
+                <div class="score">Пара: <span id="pairs-count">0</span>/6</div>
+
+                <div class="game-content" style="margin-top: 20px;">
+                    <div id="pairs-grid" class="cards-grid"></div>
+                    <div id="pairs-message"></div>
+                </div>
+            </div>
+
+            <!-- Игра "Звуки" -->
+            <div id="sounds-screen" class="game-screen">
+                <div class="game-header">
+                    <h2>🎵 Звуки</h2>
+                    <button class="back-btn" onclick="backToMenu()">Назад</button>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="sounds-progress"></div>
+                </div>
+                <div class="score">Правильных: <span id="sounds-score">0</span>/5</div>
+
+                <div class="game-content" style="margin-top: 30px;">
+                    <div class="emoji" id="sound-emoji">🐱</div>
+                    <div class="question" id="sound-question">Какой звук издает это животное?</div>
+                    <div id="sounds-buttons"></div>
+                    <div id="sounds-message"></div>
+                </div>
+            </div>
+
+            <!-- Игра "Слова" -->
+            <div id="words-screen" class="game-screen">
+                <div class="game-header">
+                    <h2>📝 Слова</h2>
+                    <button class="back-btn" onclick="backToMenu()">Назад</button>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="words-progress"></div>
+                </div>
+                <div class="score">Правильных: <span id="words-score">0</span>/5</div>
+
+                <div class="game-content" style="margin-top: 30px;">
+                    <div class="emoji" id="word-emoji">🍎</div>
+                    <div class="question">Как называется это слово?</div>
+                    <div id="words-buttons"></div>
+                    <div id="words-message"></div>
+                </div>
+            </div>
+
+            <!-- Экран прогресса -->
+            <div id="progress-screen" class="game-screen">
+                <div class="game-header">
+                    <h2>📊 Прогресс</h2>
+                    <button class="back-btn" onclick="backToMenu()">Назад</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-games">0</div>
+                        <div class="stat-label">Игр сыграно</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-correct">0</div>
+                        <div class="stat-label">Правильных ответов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="accuracy">0%</div>
+                        <div class="stat-label">Точность</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <h3 style="margin-bottom: 15px;">📈 По играм:</h3>
+                    <div class="stat-card" style="text-align: left; margin-bottom: 10px;">
+                        <strong>🎴 Найди пару:</strong> <span id="pairs-total">0</span> попыток
+                    </div>
+                    <div class="stat-card" style="text-align: left; margin-bottom: 10px;">
+                        <strong>🎵 Звуки:</strong> <span id="sounds-total">0</span> попыток
+                    </div>
+                    <div class="stat-card" style="text-align: left;">
+                        <strong>📝 Слова:</strong> <span id="words-total">0</span> попыток
+                    </div>
+                </div>
+
+                <div class="button-group" style="margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="clearProgress()">🗑️ Очистить данные</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        const pairsData = [
+            { id: 1, emoji: '🐱', text: 'Кот' },
+            { id: 2, emoji: '🐶', text: 'Собака' },
+            { id: 3, emoji: '🐦', text: 'Птица' },
+            { id: 4, emoji: '🐠', text: 'Рыба' },
+            { id: 5, emoji: '🐢', text: 'Черепаха' },
+            { id: 6, emoji: '🦋', text: 'Бабочка' }
+        ];
+
+        const soundsData = [
+            { emoji: '🐱', sounds: ['Мяу', 'Гав', 'Крак'], correct: 0 },
+            { emoji: '🐶', sounds: ['Мяу', 'Гав', 'Крак'], correct: 1 },
+            { emoji: '🦆', sounds: ['Кря', 'Гав', 'Мяу'], correct: 0 },
+            { emoji: '🐸', sounds: ['Крак', 'Кря', 'Гав'], correct: 0 },
+            { emoji: '🐑', sounds: ['Бее', 'Гав', 'Мяу'], correct: 0 }
+        ];
+
+        const wordsData = [
+            { emoji: '🍎', options: ['Яблоко', 'Апельсин', 'Банан'], correct: 0 },
+            { emoji: '🍊', options: ['Яблоко', 'Апельсин', 'Банан'], correct: 1 },
+            { emoji: '🍌', options: ['Яблоко', 'Апельсин', 'Банан'], correct: 2 },
+            { emoji: '🍓', options: ['Клубника', 'Малина', 'Ежевика'], correct: 0 },
+            { emoji: '🍉', options: ['Арбуз', 'Дыня', 'Тыква'], correct: 0 }
+        ];
+
+        let stats = {
+            pairs: { attempts: 0, correct: 0 },
+            sounds: { attempts: 0, correct: 0 },
+            words: { attempts: 0, correct: 0 }
+        };
+
+        function loadStats() {
+            const saved = localStorage.getItem('logoryba_stats');
+            if (saved) {
+                stats = JSON.parse(saved);
+            }
+        }
+
+        function saveStats() {
+            localStorage.setItem('logoryba_stats', JSON.stringify(stats));
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function backToMenu() {
+            showScreen('menu-screen');
+        }
+
+        function showProgress() {
+            updateProgressStats();
+            showScreen('progress-screen');
+        }
+
+        function updateProgressStats() {
+            const totalAttempts = stats.pairs.attempts + stats.sounds.attempts + stats.words.attempts;
+            const totalCorrect = stats.pairs.correct + stats.sounds.correct + stats.words.correct;
+            const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+            document.getElementById('total-games').textContent = totalAttempts;
+            document.getElementById('total-correct').textContent = totalCorrect;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            document.getElementById('pairs-total').textContent = stats.pairs.attempts;
+            document.getElementById('sounds-total').textContent = stats.sounds.attempts;
+            document.getElementById('words-total').textContent = stats.words.attempts;
+        }
+
+        function startGame(gameType) {
+            if (gameType === 'pairs') {
+                initPairsGame();
+                showScreen('pairs-screen');
+            } else if (gameType === 'sounds') {
+                initSoundsGame();
+                showScreen('sounds-screen');
+            } else if (gameType === 'words') {
+                initWordsGame();
+                showScreen('words-screen');
+            }
+        }
+
+        let currentPairs = [];
+        let pairsSelected = [];
+        let pairsMatched = 0;
+
+        function initPairsGame() {
+            currentPairs = [...pairsData].sort(() => Math.random() - 0.5);
+            pairsSelected = [];
+            pairsMatched = 0;
+            renderPairsGrid();
+        }
+
+        function renderPairsGrid() {
+            const grid = document.getElementById('pairs-grid');
+            grid.innerHTML = '';
+
+            currentPairs.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card image-card';
+                card.textContent = item.emoji;
+                card.dataset.index = index;
+                card.onclick = () => selectPairCard(index, card);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectPairCard(index, element) {
+            if (pairsSelected.length >= 2) return;
+            
+            pairsSelected.push({ index, element });
+            element.classList.add('selected');
+
+            if (pairsSelected.length === 2) {
+                setTimeout(() => {
+                    checkPairMatch();
+                }, 500);
+            }
+        }
+
+        function checkPairMatch() {
+            const [card1, card2] = pairsSelected;
+            const match = currentPairs[card1.index].id === currentPairs[card2.index].id;
+
+            if (match) {
+                pairsMatched++;
+                card1.element.classList.add('correct');
+                card2.element.classList.add('correct');
+                card1.element.onclick = null;
+                card2.element.onclick = null;
+                stats.pairs.correct++;
+
+                document.getElementById('pairs-message').innerHTML = '<div class="message success">✅ Правильно! Пара найдена!</div>';
+
+                if (pairsMatched === 3) {
+                    setTimeout(() => {
+                        endPairsGame();
+                    }, 1000);
+                }
+            } else {
+                card1.element.classList.add('wrong');
+                card2.element.classList.add('wrong');
+                setTimeout(() => {
+                    card1.element.classList.remove('selected', 'wrong');
+                    card2.element.classList.remove('selected', 'wrong');
+                    document.getElementById('pairs-message').innerHTML = '<div class="message error">❌ Не совпадает. Попробуй снова!</div>';
+                }, 1000);
+            }
+
+            stats.pairs.attempts++;
+            pairsSelected = [];
+            updatePairsProgress();
+        }
+
+        function updatePairsProgress() {
+            const progress = (pairsMatched / 3) * 100;
+            document.getElementById('pairs-progress').style.width = progress + '%';
+            document.getElementById('pairs-count').textContent = pairsMatched;
+        }
+
+        function endPairsGame() {
+            saveStats();
+            setTimeout(() => {
+                alert(`🎉 Уровень завершен! Правильных ответов: ${stats.pairs.correct} из ${stats.pairs.attempts}`);
+                backToMenu();
+            }, 500);
+        }
+
+        let currentSoundIndex = 0;
+        let soundsCorrect = 0;
+
+        function initSoundsGame() {
+            currentSoundIndex = 0;
+            soundsCorrect = 0;
+            renderSoundQuestion();
+        }
+
+        function renderSoundQuestion() {
+            if (currentSoundIndex >= soundsData.length) {
+                endSoundsGame();
+                return;
+            }
+
+            const data = soundsData[currentSoundIndex];
+            document.getElementById('sound-emoji').textContent = data.emoji;
+            document.getElementById('sounds-score').textContent = soundsCorrect;
+
+            const buttonsDiv = document.getElementById('sounds-buttons');
+            buttonsDiv.innerHTML = '';
+
+            data.sounds.forEach((sound, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-primary';
+                btn.textContent = sound;
+                btn.style.marginBottom = '10px';
+                btn.onclick = () => checkSoundAnswer(index, data.correct);
+                buttonsDiv.appendChild(btn);
+            });
+
+            document.getElementById('sounds-message').innerHTML = '';
+            updateSoundsProgress();
+        }
+
+        function checkSoundAnswer(selected, correct) {
+            const isCorrect = selected === correct;
+            if (isCorrect) {
+                soundsCorrect++;
+                document.getElementById('sounds-message').innerHTML = '<div class="message success">✅ Правильно!</div>';
+                stats.sounds.correct++;
+            } else {
+                document.getElementById('sounds-message').innerHTML = '<div class="message error">❌ Неправильно. Попробуй еще!</div>';
+            }
+            stats.sounds.attempts++;
+
+            setTimeout(() => {
+                currentSoundIndex++;
+                renderSoundQuestion();
+            }, 1000);
+        }
+
+        function updateSoundsProgress() {
+            const progress = (currentSoundIndex / soundsData.length) * 100;
+            document.getElementById('sounds-progress').style.width = progress + '%';
+        }
+
+        function endSoundsGame() {
+            saveStats();
+            setTimeout(() => {
+                alert(`🎉 Игра завершена! Правильных ответов: ${soundsCorrect} из ${soundsData.length}`);
+                backToMenu();
+            }, 500);
+        }
+
+        let currentWordIndex = 0;
+        let wordsCorrect = 0;
+
+        function initWordsGame() {
+            currentWordIndex = 0;
+            wordsCorrect = 0;
+            renderWordQuestion();
+        }
+
+        function renderWordQuestion() {
+            if (currentWordIndex >= wordsData.length) {
+                endWordsGame();
+                return;
+            }
+
+            const data = wordsData[currentWordIndex];
+            document.getElementById('word-emoji').textContent = data.emoji;
+            document.getElementById('words-score').textContent = wordsCorrect;
+
+            const buttonsDiv = document.getElementById('words-buttons');
+            buttonsDiv.innerHTML = '';
+
+            data.options.forEach((word, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-primary';
+                btn.textContent = word;
+                btn.style.marginBottom = '10px';
+                btn.onclick = () => checkWordAnswer(index, data.correct);
+                buttonsDiv.appendChild(btn);
+            });
+
+            document.getElementById('words-message').innerHTML = '';
+            updateWordsProgress();
+        }
+
+        function checkWordAnswer(selected, correct) {
+            const isCorrect = selected === correct;
+            if (isCorrect) {
+                wordsCorrect++;
+                document.getElementById('words-message').innerHTML = '<div class="message success">✅ Правильно!</div>';
+                stats.words.correct++;
+            } else {
+                document.getElementById('words-message').innerHTML = '<div class="message error">❌ Неправильно. Попробуй еще!</div>';
+            }
+            stats.words.attempts++;
+
+            setTimeout(() => {
+                currentWordIndex++;
+                renderWordQuestion();
+            }, 1000);
+        }
+
+        function updateWordsProgress() {
+            const progress = (currentWordIndex / wordsData.length) * 100;
+            document.getElementById('words-progress').style.width = progress + '%';
+        }
+
+        function endWordsGame() {
+            saveStats();
+            setTimeout(() => {
+                alert(`🎉 Игра завершена! Правильных ответов: ${wordsCorrect} из ${wordsData.length}`);
+                backToMenu();
+            }, 500);
+        }
+
+        function clearProgress() {
+            if (confirm('Вы уверены? Все данные будут удалены.')) {
+                stats = {
+                    pairs: { attempts: 0, correct: 0 },
+                    sounds: { attempts: 0, correct: 0 },
+                    words: { attempts: 0, correct: 0 }
+                };
+                saveStats();
+                updateProgressStats();
+            }
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>
